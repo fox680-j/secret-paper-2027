@@ -979,16 +979,16 @@ const QUESTIONS = [
 ];
 
 const META_ROWS = [
-  { strokes: 4, chars: ["王", "玉", "主", "生"], answer: "王" },
   { strokes: 8, chars: ["者", "看", "春", "真"], answer: "者" },
-  { strokes: 9, chars: ["荣", "花", "叶", "木"], answer: "荣" },
-  { strokes: 20, chars: ["耀", "光", "明", "星"], answer: "耀" }
+  { strokes: 20, chars: ["明", "光", "耀", "星"], answer: "耀" },
+  { strokes: 4, chars: ["玉", "主", "生", "王"], answer: "王" },
+  { strokes: 9, chars: ["花", "荣", "木", "叶"], answer: "荣" }
 ];
 
 const META_HINTS = [
   "按简体字规范数：横、竖、撇、捺、折各算一画；草字头“艹”算 3 画，光字旁“光”算 6 画。",
-  "第一行：“王”是 4 画，“玉”“主”“生”都是 5 画。",
-  "第二行答案是“者”；第三行：“艹”3 画 + “冖”2 画 + “木”4 画 = 9 画。"
+  "4 画的字是“王”（“玉”“主”“生”都是 5 画）；8 画的字是“者”。",
+  "9 画的字是“荣”（“艹”3 画 + “冖”2 画 + “木”4 画）；20 画的字是“耀”。"
 ];
 
 const STORAGE_KEY = "ny2027-secret-paper-v1";
@@ -1524,7 +1524,7 @@ function renderMeta() {
         </header>
         <div class="meta-intro" style="margin-top:22px">
           <h2>数字不是答案，<br>它们是答案的骨架。</h2>
-          <p class="lead">四个数字，是四个汉字的笔画数。在下面的字阵里，每一行只有一个字的笔画数符合左边的数字。按顺序把它们找出来。</p>
+          <p class="lead">四个数字，是四个汉字的笔画数。下面每一行只有一个字的笔画数符合左边的数字。找到它们后，按数字从小到大排列，读出最后四个字。</p>
         </div>
         <div class="key-gallery" aria-label="集齐的四个数字">${keys}</div>
         <form id="meta-form" novalidate>
@@ -1570,8 +1570,17 @@ function renderMeta() {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!state.metaSelection.every(Boolean)) return;
-    const answer = state.metaSelection.join("");
-    if (answer === META_ROWS.map((row) => row.answer).join("")) {
+    const orderedAnswer = META_ROWS
+      .map((row, i) => ({ strokes: row.strokes, char: state.metaSelection[i] }))
+      .sort((a, b) => a.strokes - b.strokes)
+      .map((item) => item.char)
+      .join("");
+    const expectedAnswer = META_ROWS
+      .slice()
+      .sort((a, b) => a.strokes - b.strokes)
+      .map((row) => row.answer)
+      .join("");
+    if (orderedAnswer === expectedAnswer) {
       submit.disabled = true;
       submit.innerHTML = '答案正确，正在揭晓 <span class="arrow" aria-hidden="true">✦</span>';
       feedback.classList.remove("show");
